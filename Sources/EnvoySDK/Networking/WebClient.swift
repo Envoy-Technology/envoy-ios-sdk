@@ -26,7 +26,8 @@ extension URL {
             queryItems.append(contentsOf: resource.params.map {
                 URLQueryItem(name: $0.key, value: String(describing: $0.value))
             })
-            components.queryItems = queryItems
+            // An empty list would end the URL with "?".
+            components.queryItems = queryItems.isEmpty ? nil : queryItems
         default:
             break
         }
