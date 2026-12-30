@@ -18,7 +18,7 @@ Or, in a `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Envoy-Technology/envoy-ios-sdk.git", from: "1.1.0")
+    .package(url: "https://github.com/Envoy-Technology/envoy-ios-sdk.git", from: "1.2.1")
 ],
 targets: [
     .target(name: "YourApp", dependencies: [
@@ -78,7 +78,7 @@ Pixel events:
 - Events logged when no check is in progress are sent right away, with whatever attribution is already stored.
 - `Envoy.shared.checkDeferredLink` and `Envoy.shared.logPixelEvent` can be called from any thread (through the `EnvoyType` protocol they are main-actor isolated).
 
-Disclose this clipboard access and the attribution data in your privacy policy and App Privacy details. The SDK ships a `PrivacyInfo.xcprivacy` privacy manifest that declares the data it collects and its use of `UserDefaults`.
+Disclose this clipboard access and the attribution data in your privacy policy and App Privacy details. The SDK ships a `PrivacyInfo.xcprivacy` privacy manifest that declares the data it collects and its use of `UserDefaults` and of the app's install date.
 
 ## 3. Configure `CreateLinkRequest`
 
@@ -164,7 +164,9 @@ let protection = Link.ContentProtection(
 
 ## 4. Create link
 
-Create a link using the previously configured request and handle the response and potential error
+Create a link using the previously configured request and handle the response and potential error. The completion is called on a background queue, so switch to the main queue before updating your UI; this also applies to the requests in 7 to 14.
+
+`response.remainingQuota` is `nil` for a carousel link (`isCarouselLink: true`), as it doesn't use the user's quota. When the user has no quota left, the error is `.custom` with `statusCode` 403.
 
 ```swift
 Envoy.shared.createLink(request: request) { response, error in            
@@ -354,7 +356,7 @@ Envoy.shared.getUserCurrentRewards(userId: "1") { response, error in
 ```
 ## 12. Prepare link
 
-Prepare the content at a URL before it's gifted. Only for links with the `.screenshot` content type.
+Prepare the content at a URL before it's gifted. Only for links with the `.screenshot` content type. On success `error` is `nil`; the fields of the response are empty.
 
 ```swift
 Envoy.shared.prepLink(request: PrepLinkRequest(url: article.url)) { response, error in

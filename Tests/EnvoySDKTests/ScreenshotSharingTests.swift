@@ -17,7 +17,7 @@ final class FakeCreateLinkService: CreateLinkServiceType {
     func finish(url: String = "https://envoy.is/l/abc", error: WebError? = nil) {
         let completion = completions.removeFirst()
         let response = error == nil
-            ? CreateLinkResponse(url: url, userRemainingQuota: 3, modaltitle: nil, mandatoryEmail: nil, buttonText: nil)
+            ? CreateLinkResponse(url: url, remainingQuota: 3, modaltitle: nil, mandatoryEmail: nil, buttonText: nil)
             : nil
         DispatchQueue.global().sync {
             completion(response, error)

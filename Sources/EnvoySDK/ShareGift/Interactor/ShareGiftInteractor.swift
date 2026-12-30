@@ -20,10 +20,15 @@ extension ShareGiftInteractor: ShareGiftInteractorProtocol {
         request: CreateLinkRequest,
         completion: @escaping (CreateLinkResponse?, WebError?) -> ()
     ) {
-        createLinkService.createLink(
-            request: request,
-            completion: completion
-        )
+        // Network completions arrive on a background queue, and the presenter updates the UI.
+        nonisolated(unsafe) let completion = completion
+        createLinkService.createLink(request: request) { response, error in
+            nonisolated(unsafe) let response = response
+            nonisolated(unsafe) let error = error
+            DispatchQueue.main.async {
+                completion(response, error)
+            }
+        }
     }
 }
 #endif

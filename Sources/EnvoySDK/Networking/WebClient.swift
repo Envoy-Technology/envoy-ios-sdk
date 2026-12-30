@@ -15,7 +15,9 @@ extension URL {
         var components = URLComponents(string: baseUrl)!
         let resourceComponents = URLComponents(string: resource.path.absolutePath)!
         
-        components.path = Path(components.path).appending(path: Path(resourceComponents.path)).absolutePath
+        // Percent-encoded, so an encoded "/" in a user ID isn't taken for a separator.
+        components.percentEncodedPath = Path(components.percentEncodedPath)
+            .appending(path: Path(resourceComponents.percentEncodedPath)).absolutePath
         components.queryItems = resourceComponents.queryItems
         
         switch resource.method {
@@ -92,7 +94,9 @@ class WebClient {
             } else if response.statusCode == 401 {
                 completion(.failure(.unauthorized))
             } else {
-                completion(.failure(data.flatMap(resource.parseError).map({.custom($0)}) ?? .other))
+                var error = data.flatMap(resource.parseError)
+                error?.statusCode = response.statusCode
+                completion(.failure(error.map({ .custom($0) }) ?? .other))
             }
         }
         
