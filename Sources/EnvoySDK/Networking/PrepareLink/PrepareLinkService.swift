@@ -38,7 +38,12 @@ extension PrepLinkService: PrepLinkServiceType {
             path: path,
             method: .post,
             params: request.asJSON(keyEncodingStrategy: .convertToSnakeCase) ?? [:],
-            headers: headers
+            headers: headers,
+            // The API answers with `null`, which is a success.
+            parse: { data in
+                (try? JSONDecoder.defaultDecoder.decode(PrepLinkResponse.self, from: data))
+                    ?? PrepLinkResponse(msg: "", type: "", loc: [])
+            }
         )
         return client.load(resource: resource) { (response) in
 //            DispatchQueue.main.async {

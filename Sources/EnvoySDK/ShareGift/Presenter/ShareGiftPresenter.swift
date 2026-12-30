@@ -50,8 +50,8 @@ private extension ShareGiftPresenter {
         ) { [weak self] response, error in
             guard let self = self else { return }
             self.view?.updateWith(isLoading: false)
-            if let _ = error {
-                self.viewState.isError = true
+            if let error = error {
+                self.viewState.error = error
             } else {
                 self.viewState.response = response
                 self.startSharing()
